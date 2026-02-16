@@ -1,0 +1,17 @@
+{
+    "name": "AgriBénin Géo Pro",
+    "short_name": "AgriBénin",
+    "start_url": "/",
+    "display": "standalone",
+    "background_color": "#16920c",
+    "theme_color": "#16920c",
+    "description": "Plateforme de traçabilité agricole géolocalisée au Bénin.",
+    "icons": [
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/2329/2329013.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
