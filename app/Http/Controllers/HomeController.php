@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Http\Request;
@@ -26,7 +27,7 @@ class HomeController extends Controller
         $isSearch = false;
         $search = '';
 
-        return view('welcome', compact('categories', 'products', 'nouveautes', 'paniers', 'isSearch', 'search'));
+        return view('public.welcome', compact('categories', 'products', 'nouveautes', 'paniers', 'isSearch', 'search'));
     }
 
     /**
@@ -56,7 +57,7 @@ class HomeController extends Controller
 
         $products = $query->latest()->get();
 
-        return view('pages.search_results', compact('products', 'search', 'categories'));
+        return view('public.search_results', compact('products', 'search', 'categories'));
     }
 
     /**
@@ -79,7 +80,7 @@ class HomeController extends Controller
         // FIX : Uniquement les grands rayons pour le menu de navigation
         $categories = Category::whereNull('parent_id')->get(); 
 
-        return view('category_products', compact('category', 'products', 'categories', 'subCategories'));
+        return view('public.category_products', compact('category', 'products', 'categories', 'subCategories'));
     }
 
     /**
@@ -91,12 +92,12 @@ class HomeController extends Controller
         $categories = Category::whereNull('parent_id')->get();
         $wholesaleProducts = Product::where('stock_quantity', '>=', 20)->latest()->get();
         
-        return view('pages.wholesale', compact('wholesaleProducts', 'categories'));
+        return view('public.wholesale', compact('wholesaleProducts', 'categories'));
     }
 
     public function satellite()
     {
         $products = Product::all();
-        return view('pages.satellite', compact('products'));
+        return view('public.satellite', compact('products'));
     }
 }

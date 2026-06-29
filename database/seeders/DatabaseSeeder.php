@@ -48,6 +48,13 @@ class DatabaseSeeder extends Seeder
 
         // 5. CRÉATION DES PRODUITS (CATALOGUE UNIQUE)
         // Ce seeder va parcourir les diversités et créer UN SEUL produit par diversité
-        $this->call(ProductSeeder::class);
+       $this->call([
+    CategorySeeder::class,
+    ProductSeeder::class,
+    OrderSeeder::class,
+    FavoritesSeeder::class,
+    AdminUserSeeder::class,
+]);
     }
+    
 }

@@ -13,12 +13,14 @@ class Order extends Model
         'order_number', 
         'user_id', 
         'product_id', 
-        'quantity',      // AJOUTÉ : Indispensable pour enregistrer le total d'articles
+        'quantity',
         'total_price', 
         'status', 
         'delivery_city', 
         'delivery_address', 
-        'delivery_phone'
+        'delivery_phone',
+        'payment_method',
+        'payment_status',
     ];
 
     /**
@@ -43,6 +45,18 @@ class Order extends Model
         return $this->belongsTo(Product::class);
     }
 
+    // ✅ AJOUT : RELATION AVEC LE PAIEMENT
+    public function payment()
+    {
+        return $this->hasOne(Payment::class);
+    }
+
+    // ✅ AJOUT : RELATION AVEC LES PAIEMENTS (si plusieurs)
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
     /**
      * FONCTIONS "PRO" POUR LA VUE (Soutenance)
      * Ces fonctions permettent d'afficher des badges de couleur facilement
@@ -55,17 +69,24 @@ class Order extends Model
             'en_route'   => 'En cours de livraison',
             'livré'      => 'Livraison effectuée',
             'annulé'     => 'Commande annulée',
+            'en_attente' => 'En attente de paiement',
+            'confirmée'  => 'Confirmée',
+            'expédiée'   => 'Expédiée',
             default      => 'En attente de paiement',
         };
     }
-public function getStatusColorAttribute()
-{
-    return match($this->status) {
-        'payé'       => 'green',
-        'en_route'   => 'amber', // La couleur pour "en_route"
-        'livré'      => 'blue',
-        'annulé'     => 'red',
-        default      => 'slate',
-    };
-}
+
+    public function getStatusColorAttribute()
+    {
+        return match($this->status) {
+            'payé'       => 'success',
+            'en_route'   => 'warning',
+            'livré'      => 'info',
+            'annulé'     => 'danger',
+            'en_attente' => 'warning',
+            'confirmée'  => 'primary',
+            'expédiée'   => 'primary',
+            default      => 'secondary',
+        };
+    }
 }

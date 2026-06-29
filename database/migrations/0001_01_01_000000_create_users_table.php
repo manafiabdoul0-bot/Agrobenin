@@ -6,54 +6,35 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-   public function up(): void
-{
-    Schema::create('users', function (Blueprint $table) {
-        $table->id();
-        $table->string('name');
-        $table->string('email')->unique();
-        $table->string('phone')->unique(); // AJOUTÉ : Pour le Mobile Money (MTN/Moov)
-        $table->timestamp('email_verified_at')->nullable();
-        $table->string('password');
-        
-        // AJOUTÉ : Rôles pour séparer Agriculteurs et Acheteurs
-        $table->enum('role', ['admin', 'agriculteur', 'acheteur'])->default('acheteur');
-        
-        // AJOUTÉ : Localisation de base de l'utilisateur
-        $table->string('address')->nullable(); 
-        $table->string('city')->nullable(); // ex: Cotonou, Parakou
-        
-        $table->rememberToken();
-        $table->timestamps();
-    });
+    public function up()
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->id();
+            $table->string('name');
+            $table->string('email')->unique();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->string('password');
+            $table->string('phone')->nullable();
+            $table->enum('role', ['admin', 'agriculteur', 'acheteur'])->default('acheteur');
+            $table->text('address')->nullable();
+            $table->string('city')->nullable();
+            $table->string('ifu_number')->nullable()->comment('Numéro NPI / NIN');
+            $table->string('id_card_image')->nullable()->comment('Chemin de la photo de la carte');
+            $table->string('avatar')->nullable();
+            $table->enum('status', ['active', 'inactive', 'suspended'])->default('active');
+            $table->rememberToken();
+            $table->timestamps();
 
-    // Le reste (password_reset_tokens et sessions) ne change pas, laisse-le en dessous
-    Schema::create('password_reset_tokens', function (Blueprint $table) {
-        $table->string('email')->primary();
-        $table->string('token');
-        $table->timestamp('created_at')->nullable();
-    });
+            // Index pour optimiser les recherches
+            $table->index('role');
+            $table->index('status');
+            $table->index('email');
+            $table->index('phone');
+        });
+    }
 
-    Schema::create('sessions', function (Blueprint $table) {
-        $table->string('id')->primary();
-        $table->foreignId('user_id')->nullable()->index();
-        $table->string('ip_address', 45)->nullable();
-        $table->text('user_agent')->nullable();
-        $table->longText('payload');
-        $table->integer('last_activity')->index();
-    });
-}
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
-        Schema::dropIfExists('sessions');
     }
 };

@@ -6,27 +6,19 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-   // Fichier : xxxx_create_payments_table.php
-public function up()
-{
-    Schema::create('payments', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('user_id')->constrained(); // L'acheteur
-        $table->foreignId('product_id')->constrained(); // Le produit
-        $table->integer('quantity');
-        $table->decimal('amount', 12, 2); // Montant total
-        $table->string('transaction_id')->unique(); // ID FedaPay
-        $table->string('status')->default('pending'); // pending, approved, declined
-        $table->timestamps();
-    });
-}
+    public function up(): void
+    {
+        Schema::create('payments', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('order_id')->constrained()->onDelete('cascade'); // Lien vers la commande
+            $table->decimal('amount', 12, 2); // Montant total
+            $table->string('method'); // momo, moov, orange
+            $table->string('transaction_id')->nullable()->unique(); // ID FedaPay
+            $table->enum('status', ['pending', 'paid', 'failed'])->default('pending');
+            $table->timestamps();
+        });
+    }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('payments');
